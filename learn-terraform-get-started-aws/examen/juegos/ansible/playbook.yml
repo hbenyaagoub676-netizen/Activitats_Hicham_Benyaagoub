@@ -1,0 +1,42 @@
+- hosts: web
+  become: yes
+
+  tasks:
+    - name: Instalar Apache, PHP y unzip
+      yum:
+        name:
+          - httpd
+          - php
+          - unzip
+        state: present
+
+    - name: Iniciar Apache
+      service:
+        name: httpd
+        state: started
+        enabled: yes
+
+    - name: Copiar zip de juegos
+      copy:
+        src: juegos-app.zip
+        dest: /tmp/juegos-app.zip
+
+    - name: Descomprimir aplicacion
+      unarchive:
+        src: /tmp/juegos-app.zip
+        dest: /tmp/
+        remote_src: yes
+
+    - name: Copiar aplicacion a Apache
+      copy:
+        src: /tmp/juegos-app/
+        dest: /var/www/html/
+        remote_src: yes
+        owner: apache
+        group: apache
+        mode: '0755'
+
+    - name: Reiniciar Apache
+      service:
+        name: httpd
+        state: restarted
